@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/)",
+      "Bash(which node *)",
+      "Read(//Users/paulgeldenhuys/.local/share/**)",
+      "Read(//opt/homebrew/opt/**)",
+      "Bash(find /usr /opt /Users/paulgeldenhuys -maxdepth 6 -name \"npm\" -type f 2>/dev/null | head -5)",
+      "Bash(find /Users/paulgeldenhuys -maxdepth 8 -name \"node\" -o -name \"npm\" 2>/dev/null | grep -v Claude | head -10)"
+    ]
+  }
+}

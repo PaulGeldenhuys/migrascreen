@@ -1,0 +1,24 @@
+{
+  "name": "migrascreen",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Migration-risk screening tool for free-radical UV/LED inkjet inks on food-contact packaging (Tier-1 worst-case + Tier-2 Piringer diffusion).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "papaparse": "^5.4.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
