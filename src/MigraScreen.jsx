@@ -7,65 +7,85 @@ import { FRAMEWORKS } from "./data/frameworks.js";
 import { evaluate } from "./lib/evaluate.js";
 
 /* ---------------------------------------------------------------------------
-   THEME / FONT INJECTION (graceful offline fallback)
+   THEME — NUtec Digital Ink brand style guide
+   Colors: colors_and_type.css + tokens/colors.css
+   Font:   'Helvetica Neue', Helvetica, Arial, sans-serif (system stack)
+   Sidebar gradient: rgb(5,39,103) → #3a0647
 --------------------------------------------------------------------------- */
-const FONT_LINK_ID = "migrascreen-fonts";
-function useFonts() {
-  useEffect(() => {
-    if (document.getElementById(FONT_LINK_ID)) return;
-    const l = document.createElement("link");
-    l.id = FONT_LINK_ID;
-    l.rel = "stylesheet";
-    l.href =
-      "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap";
-    document.head.appendChild(l);
-  }, []);
-}
+function useFonts() {} // Helvetica Neue is a system font — no injection needed
 
 const C = {
-  bg: "#0b0d0c", panel: "#131715", panel2: "#171c1a", line: "#26302c", lineSoft: "#1c2421",
-  ink: "#e7efe9", dim: "#8aa093", dimmer: "#5e716a", pass: "#5fd6a0", marg: "#e8b341",
-  fail: "#ff5d5d", cmr: "#ff7ad9", accent: "#54c8d6", amber: "#e8a33d",
+  // Surfaces
+  bg:       "#f0f2f5",
+  panel:    "#ffffff",
+  panel2:   "#f7f8fa",
+  line:     "#dde1e7",
+  lineSoft: "#edf0f4",
+  // Text
+  ink:      "#1a1a1a",
+  dim:      "#5f6b7a",
+  dimmer:   "#9ca3af",
+  // NUtec brand (tokens/colors.css)
+  accent:      "#1b6ec2",   // --nutec-primary
+  primaryDark: "#1861ac",   // --nutec-primary-dark
+  // Status (tokens/colors.css)
+  pass:  "#26b050",         // --nutec-success
+  marg:  "#d97706",         // amber warning
+  fail:  "#dc3545",         // --nutec-error
+  cmr:   "#7c3aed",         // purple CMR flag
+  amber: "#d97706",
+  // Sidebar gradient (navigation.css)
+  sidebarFrom: "rgb(5,39,103)",
+  sidebarTo:   "#3a0647",
 };
-const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const DISP = "'Archivo', 'Archivo Expanded', Helvetica, Arial, sans-serif";
+const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 const STYLE = `
 .ms-root *{box-sizing:border-box}
-.ms-root{background:${C.bg};color:${C.ink};font-family:${MONO};
- background-image:radial-gradient(${C.lineSoft} 1px,transparent 1px);background-size:22px 22px;
- min-height:100vh;padding:22px;font-size:13px;line-height:1.45}
-.ms-h{font-family:${DISP};letter-spacing:-0.02em}
-.ms-panel{background:${C.panel};border:1px solid ${C.line};border-radius:10px}
-.ms-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:${C.dim}}
-.ms-input,.ms-select{background:${C.panel2};border:1px solid ${C.line};color:${C.ink};
- border-radius:7px;padding:7px 9px;font-family:${MONO};font-size:12.5px;width:100%}
-.ms-input:focus,.ms-select:focus{outline:none;border-color:${C.accent}}
-.ms-btn{background:${C.panel2};border:1px solid ${C.line};color:${C.ink};border-radius:7px;
- padding:7px 12px;font-family:${MONO};font-size:12px;cursor:pointer;transition:.12s}
-.ms-btn:hover{border-color:${C.accent};color:#fff}
-.ms-btn.pri{background:${C.accent};color:#06201f;border-color:${C.accent};font-weight:700}
-.ms-btn.pri:hover{filter:brightness(1.08)}
-.ms-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
- font-size:10.5px;letter-spacing:.05em;border:1px solid ${C.line}}
-.ms-tag{cursor:pointer;padding:6px 11px;border-radius:999px;border:1px solid ${C.line};
- font-size:11.5px;background:${C.panel2};color:${C.dim};transition:.12s}
-.ms-tag.on{background:${C.accent};color:#06201f;border-color:${C.accent};font-weight:700}
-.ms-tag:hover{border-color:${C.accent}}
-table.ms-tbl{border-collapse:collapse;width:100%;font-size:12px}
-.ms-tbl th{font-family:${DISP};font-weight:600;text-align:left;color:${C.dim};font-size:10.5px;
- letter-spacing:.08em;text-transform:uppercase;padding:8px 9px;border-bottom:1px solid ${C.line}}
-.ms-tbl td{padding:7px 9px;border-bottom:1px solid ${C.lineSoft};vertical-align:middle}
-.ms-tbl tr:hover td{background:${C.panel2}}
+.ms-root{background:${C.bg};color:${C.ink};font-family:${SANS};
+  min-height:100vh;font-size:14px;line-height:1.5}
+.ms-h{font-family:${SANS};font-weight:700;letter-spacing:-0.01em}
+.ms-panel{background:${C.panel};border:1px solid ${C.line};border-radius:8px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.ms-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:${C.dim};font-weight:600}
+.ms-input,.ms-select{background:#fff;border:1px solid #d0d5dd;color:${C.ink};
+  border-radius:6px;padding:7px 9px;font-family:${SANS};font-size:13px;width:100%;
+  transition:border-color .15s,box-shadow .15s}
+.ms-input:focus,.ms-select:focus{outline:none;border-color:${C.accent};
+  box-shadow:0 0 0 3px rgba(27,110,194,0.15)}
+.ms-btn{background:#fff;border:1px solid #d0d5dd;color:#374151;border-radius:6px;
+  padding:7px 13px;font-family:${SANS};font-size:13px;cursor:pointer;transition:.12s;
+  font-weight:500}
+.ms-btn:hover{border-color:${C.accent};color:${C.accent};background:#f0f6ff}
+.ms-btn.pri{background:${C.accent};color:#fff;border-color:${C.primaryDark};font-weight:600}
+.ms-btn.pri:hover{background:${C.primaryDark};border-color:${C.primaryDark}}
+.ms-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;
+  font-size:11px;letter-spacing:.03em;border:1.5px solid;font-weight:600}
+.ms-tag{cursor:pointer;padding:5px 13px;border-radius:999px;border:1px solid #d0d5dd;
+  font-size:12.5px;background:#fff;color:#374151;transition:.12s;font-weight:500}
+.ms-tag.on{background:${C.accent};color:#fff;border-color:${C.primaryDark};font-weight:600}
+.ms-tag:hover{border-color:${C.accent};color:${C.accent}}
+table.ms-tbl{border-collapse:collapse;width:100%;font-size:13px}
+.ms-tbl th{font-family:${SANS};font-weight:600;text-align:left;color:${C.dim};
+  font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;
+  border-bottom:2px solid ${C.line};background:${C.panel2}}
+.ms-tbl td{padding:8px 10px;border-bottom:1px solid ${C.lineSoft};vertical-align:middle}
+.ms-tbl tr:hover td{background:#f5f8ff}
 .ms-num{font-variant-numeric:tabular-nums}
-.ms-sub{color:${C.dimmer};font-size:11px}
-.ms-x{color:${C.dimmer};cursor:pointer;font-size:14px;line-height:1}
+.ms-sub{color:${C.dim};font-size:12px}
+.ms-x{color:${C.dimmer};cursor:pointer;font-size:15px;line-height:1;font-weight:400}
 .ms-x:hover{color:${C.fail}}
-.ms-bar{height:6px;border-radius:4px;background:${C.lineSoft};overflow:hidden}
-.ms-bar>div{height:100%}
+.ms-bar{height:6px;border-radius:4px;background:#e5e7eb;overflow:hidden}
+.ms-bar>div{height:100%;border-radius:4px}
 details>summary{cursor:pointer;list-style:none}
 details>summary::-webkit-details-marker{display:none}
 input[type=number]::-webkit-inner-spin-button{opacity:.35}
+/* NUtec top bar */
+.ms-topbar{background:linear-gradient(135deg,${C.sidebarFrom} 0%,${C.sidebarTo} 100%);
+  padding:14px 24px;display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px}
+.ms-content{padding:20px 24px}
 `;
 
 const STATUS = {
@@ -174,25 +194,37 @@ export default function MigraScreen() {
     <div className="ms-root">
       <style>{STYLE}</style>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
+      {/* NUtec branded top bar */}
+      <div className="ms-topbar">
         <div>
-          <div className="ms-h" style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-0.03em" }}>
-            Migra<span style={{ color: C.accent }}>Screen</span>
+          <div className="ms-h" style={{ fontSize: 22, fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}>
+            Migra<span style={{ color: "#7dd3fc" }}>Screen</span>
+            <span style={{ fontSize: 11, fontWeight: 400, color: "rgba(255,255,255,0.55)", marginLeft: 10, letterSpacing: ".06em", textTransform: "uppercase" }}>by NUtec Digital Ink</span>
           </div>
-          <div className="ms-sub" style={{ maxWidth: 640 }}>
+          <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 12, marginTop: 2, maxWidth: 600 }}>
             Tier-1 worst-case + Tier-2 Piringer diffusion screening for free-radical UV/LED inkjet inks on food-contact packaging.
             Screening &amp; prioritisation only — not a compliance determination.
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="ms-btn" onClick={() => setRows(EXAMPLE)}>Load example</button>
-          <button className="ms-btn" onClick={() => fileRef.current?.click()}>Import CSV</button>
+          <button className="ms-btn" style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff" }}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.22)"}
+            onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.12)"}
+            onClick={() => setRows(EXAMPLE)}>Load example</button>
+          <button className="ms-btn" style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff" }}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.22)"}
+            onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.12)"}
+            onClick={() => fileRef.current?.click()}>Import CSV</button>
           <input ref={fileRef} type="file" accept=".csv" onChange={importCSV} style={{ display: "none" }} />
-          <button className="ms-btn" onClick={exportFormulaCSV}>Export formula</button>
+          <button className="ms-btn" style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff" }}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.22)"}
+            onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.12)"}
+            onClick={exportFormulaCSV}>Export formula</button>
           <button className="ms-btn pri" onClick={exportResultsCSV}>Export results</button>
         </div>
       </div>
 
+      <div className="ms-content">
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 320px", gap: 14, alignItems: "start" }}>
         {/* LEFT COLUMN */}
         <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
@@ -329,7 +361,7 @@ export default function MigraScreen() {
 
           {/* Methodology */}
           <details className="ms-panel" style={{ padding: 14 }}>
-            <summary className="ms-h" style={{ fontSize: 14, fontWeight: 700, color: C.accent }}>Methodology &amp; assumptions ▾</summary>
+            <summary className="ms-h" style={{ fontSize: 14, fontWeight: 700, color: C.accent }}>▸ Methodology &amp; assumptions</summary>
             <div className="ms-sub" style={{ marginTop: 10, lineHeight: 1.7 }}>
               <b style={{ color: C.ink }}>Tier 1 (worst case):</b> mass/area = coat-weight(g/m²) × wt% → mg/dm²; ×100% (worst case) or, in <i>full-cure</i> mode, reactive monomer/oligomer reduced to the residual-unreacted %. Photoinitiators, synergists &amp; additives stay fully available because curing does not consume them. Migration mg/kg = mg/dm² × S/V ratio (default 6 dm²/kg).<br/><br/>
               <b style={{ color: C.ink }}>Tier 2 (diffusion):</b> Piringer upper-bound Dp = 10⁴·exp(Aₚ − 10454/T) cm²/s, Aₚ = A′ₚ − 0.1351·M^⅔ + 0.003·M − τ/T, with a heuristic simulant severity multiplier for swelling. Through-wall release uses a 1-D finite-difference solution (reflective outer face, perfect-sink food face) as a function of Fourier number Fo = D·t/L². A barrier layer (Al / glass / EVOH) sets through-migration ≈ 0.<br/><br/>
@@ -462,9 +494,10 @@ export default function MigraScreen() {
         </div>
       </div>
 
-      <div className="ms-sub" style={{ marginTop: 16, textAlign: "center", color: C.dimmer }}>
+      <div style={{ marginTop: 16, textAlign: "center", fontSize: 11, color: C.dimmer }}>
         MigraScreen · conservative screening tool · verify all limits, CMR status &amp; positive-list entries against current consolidated regulation · not a Declaration of Compliance
       </div>
+      </div>{/* ms-content */}
     </div>
   );
 }
